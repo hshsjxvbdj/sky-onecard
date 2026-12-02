@@ -42,6 +42,20 @@
       margin-bottom: 6px;
     }
     h1 { margin: 0; font-size: 22px; color: var(--sky-700); }
+    .visitor-bar {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+      background: #ffffff;
+      border: 1px solid var(--sky-200);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--sky-700);
+      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.08);
+    }
 
     .board {
       background: #fff;
@@ -182,6 +196,11 @@
     <header>
       <div class="badge">🃏 SKY ONE CARD</div>
       <h1>하늘색 원카드 (vs 파랑)</h1>
+      <div class="visitor-bar">
+        <span>👀 오늘: <strong id="today-visitors">-</strong>명</span>
+        <span>·</span>
+        <span>전체: <strong id="total-visitors">-</strong>명</span>
+      </div>
     </header>
 
     <div class="board">
@@ -398,6 +417,35 @@
       });
     }
 
+    async function updateVisitors() {
+      const ns = "hshsjxvbdj-sky-onecard-v1";
+      const kstToday = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      const dayKey = "day-" + kstToday;
+
+      try {
+        const seenTotal = localStorage.getItem("onecard_visited_total") === "1";
+        const totalUrl = `https://abacus.jasoncameron.dev/${seenTotal ? "get" : "hit"}/${ns}/total`;
+        const totalRes = await fetch(totalUrl);
+        if (totalRes.ok) {
+          const d = await totalRes.json();
+          if (!seenTotal) localStorage.setItem("onecard_visited_total", "1");
+          document.getElementById("total-visitors").textContent = d.value ?? 1;
+        }
+      } catch (e) {}
+
+      try {
+        const seenDay = localStorage.getItem("onecard_visited_day") === kstToday;
+        const dayUrl = `https://abacus.jasoncameron.dev/${seenDay ? "get" : "hit"}/${ns}/${dayKey}`;
+        const dayRes = await fetch(dayUrl);
+        if (dayRes.ok) {
+          const d = await dayRes.json();
+          if (!seenDay) localStorage.setItem("onecard_visited_day", kstToday);
+          document.getElementById("today-visitors").textContent = d.value ?? 1;
+        }
+      } catch (e) {}
+    }
+
+    updateVisitors();
     startGame();
   </script>
 </body>
